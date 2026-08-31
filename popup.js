@@ -40,6 +40,7 @@ function renderList(models, sel = "") {
     span.textContent = m.name;
     row.appendChild(span);
     row.addEventListener("click", () => {
+      if (busy) return status("Working…");
       [...box.children].forEach((c) => c.classList.toggle("sel", c === row));
       applySelected(m.name);
     });
@@ -52,26 +53,36 @@ chrome.storage.sync.get(["model", "cachedModels"], (s) => {
 });
 
 $("scan").addEventListener("click", async () => {
-  status("Scanning…");
-  const tab = await activeTab();
-  if (!tab) return status("Open an aipass tab first");
-  const res = await send(tab.id, { type: "LIST_MODELS" });
-  if (!res || !res.ok) return status("Error: " + (res && res.error));
-  const { model } = await chrome.storage.sync.get("model");
-  renderList(res.models, model);
-  chrome.storage.sync.set({ cachedModels: res.models });
-  status(res.models.length + " models found");
+  if (busy) return status("Working…");
+  busy = true;
+  try {
+    status("Scanning…");
+    const tab = await activeTab();
+    if (!tab) return status("Open an aipass tab first");
+    const res = await send(tab.id, { type: "LIST_MODELS" });
+    if (!res || !res.ok) return status("Error: " + (res && res.error));
+    const { model } = await chrome.storage.sync.get("model");
+    renderList(res.models, model);
+    chrome.storage.sync.set({ cachedModels: res.models });
+    status(res.models.length + " models found");
+  } finally {
+    busy = false;
+  }
 });
 
 async function applySelected(name) {
   if (!name || busy) return;
   busy = true;
   try {
-    chrome.storage.sync.set({ model: name });
     const tab = await activeTab();
     if (!tab) return status("Open an aipass tab first");
     const res = await send(tab.id, { type: "SELECT_MODEL", name });
-    status(res && res.ok ? "Selected: " + res.selected : "Error: " + (res && res.error));
+    if (res && res.ok) {
+      chrome.storage.sync.set({ model: name }); // persist only what actually applied
+      status("Selected: " + res.selected);
+    } else {
+      status("Error: " + (res && res.error));
+    }
   } finally {
     busy = false;
   }

@@ -50,10 +50,8 @@ function currentModel() {
 }
 
 async function openDropdown() {
-  const visible = [...document.querySelectorAll(CARD_SEL)].filter(
-    (c) => c.getClientRects().length // skip cards from a closed/detached dropdown
-  );
-  if (visible.length) return visible;
+  const cards = document.querySelectorAll(CARD_SEL);
+  if (cards.length) return cards; // the menu unmounts its cards on close
   const trigger = document.querySelector(TRIGGER_SEL);
   if (!trigger) throw new Error("model-selector-trigger not found");
   trigger.click();
@@ -149,11 +147,15 @@ function injectSettingsButton() {
 }
 
 let booting = false;
+let bootAgain = false;
 
 // Wait for the model selector to load, then inject the button and auto-apply.
 // Safe to call repeatedly (e.g. after a client-side route change).
 async function boot() {
-  if (booting) return;
+  if (booting) {
+    bootAgain = true; // don't drop this request — re-run once the current pass ends
+    return;
+  }
   booting = true;
   try {
     await waitFor(TRIGGER_SEL, { timeout: 60000 });
@@ -167,6 +169,10 @@ async function boot() {
     console.warn("[AiPass Auto Model]", e.message);
   } finally {
     booting = false;
+    if (bootAgain) {
+      bootAgain = false;
+      boot();
+    }
   }
 }
 
@@ -179,6 +185,13 @@ new PerformanceObserver((list) => {
   clearTimeout(bootTimer);
   bootTimer = setTimeout(boot, 400);
 }).observe({ type: "resource", buffered: false });
+
+// The composer toolbar can re-render without a navigation; keep the settings
+// button present. injectSettingsButton() no-ops when it's already there.
+new MutationObserver(() => injectSettingsButton()).observe(document.body, {
+  childList: true,
+  subtree: true,
+});
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   (async () => {

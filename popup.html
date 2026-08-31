@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --fg: #ffffff;
+    --muted: rgba(255, 255, 255, 0.65);
+    --border: rgba(255, 255, 255, 0.22);
+    --surface: rgba(255, 255, 255, 0.12);
+    --hover: rgba(255, 255, 255, 0.18);
+    --sel-bg: rgba(255, 255, 255, 0.24);
+    --sel-border: #ffffff;
+    --accent: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font: 13px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif;
+    width: 280px;
+    margin: 0;
+    padding: 14px;
+    color: var(--fg);
+    background: linear-gradient(155deg, #1a12ff 0%, #1e63ff 52%, #23a8ff 100%);
+    background-attachment: fixed;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  header .logo {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  header .logo img { width: 22px; height: 22px; display: block; }
+  header h1 {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+    flex: 1;
+  }
+
+  #scan {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--fg);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+  }
+  #scan:hover { background: var(--hover); border-color: var(--fg); }
+  #scan:active { transform: translateY(1px); }
+
+  #list {
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 10px 0 8px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+  #list::-webkit-scrollbar { width: 8px; }
+  #list::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background .1s, border-color .1s;
+  }
+  .row:hover { background: var(--hover); }
+  .row.sel {
+    background: var(--sel-bg);
+    border-color: var(--sel-border);
+    font-weight: 600;
+  }
+  .row img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    flex: 0 0 18px;
+    border-radius: 4px;
+  }
+  .row span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .row.sel::after {
+    content: "✓";
+    margin-left: auto;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  #status {
+    min-height: 16px;
+    color: var(--accent);
+    font-weight: 500;
+    padding: 0 2px;
+  }
+  #hint {
+    color: var(--muted);
+    font-size: 11.5px;
+    margin-top: 6px;
+    padding: 0 2px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo"><img src="icons/icon.svg" alt="" /></div>
+    <h1>AiPass Auto Model</h1>
+  </header>
+  <button id="scan">↻ Scan models</button>
+  <div id="list"><div class="row"><span style="color:var(--muted)">— scan first —</span></div></div>
+  <div id="status"></div>
+  <div id="hint">Selected model is auto-applied on every page load.</div>
+  <script src="popup.js"></script>
+</body>
+</html>
